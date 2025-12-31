@@ -1,998 +1,1210 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Crosshair,
-  Zap,
-  Shield,
-  Target,
-  ChevronRight,
-  ChevronLeft,
-  Menu,
-  X,
-  Instagram,
-  Youtube,
-  Facebook,
+  Wrench,
+  ShieldCheck,
+  Cpu,
   MapPin,
   Phone,
-  Mail,
-  Cpu,
-  Wifi,
-  Battery,
-  MessageCircle,
-  Info,
+  Menu,
+  X,
   CheckCircle2,
-  BookOpen,
-  Clock,
-  BarChart,
-  FileText,
+  ArrowRight,
+  Instagram,
+  Mail,
+  Building2,
   Users,
-  Star,
-  Globe,
-  Award,
+  Target,
+  Rocket,
+  Lightbulb,
+  Zap,
+  PlayCircle,
+  Briefcase,
+  ShoppingBag,
+  HandHeart,
+  TrendingUp,
+  FileText,
+  Landmark,
+  GraduationCap,
+  Camera,
+  Play,
 } from "lucide-react";
 
-/* --- CSS CUSTOMIZADO --- */
-const customStyles = `
-  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=Rajdhani:wght@500;600;700&display=swap');
+// --- ÍCONES PERSONALIZADOS ---
+const DroneIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <rect x="9" y="9" width="6" height="6" rx="1" />
+    <path d="M9 9L5 5" />
+    <path d="M15 9l4-4" />
+    <path d="M9 15l-4 4" />
+    <path d="M15 15l4 4" />
+    <circle cx="4" cy="4" r="2" />
+    <circle cx="20" cy="4" r="2" />
+    <circle cx="4" cy="20" r="2" />
+    <circle cx="20" cy="20" r="2" />
+  </svg>
+);
 
-  :root {
-    --neon-red: #ff003c;
-    --dark-metal: #0a0a0a;
-    --carbon: #111111;
-  }
+export default function FixNowLandingPage() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  body {
-    background-color: var(--dark-metal);
-    font-family: 'Chakra Petch', sans-serif;
-    color: #fff;
-    overflow-x: hidden;
-  }
-
-  .font-tech { font-family: 'Rajdhani', sans-serif; }
-
-  /* Efeito de Corte Diagonal */
-  .clip-angle {
-    clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
-  }
-  @media (min-width: 768px) {
-    .clip-angle {
-      clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
-    }
-  }
-  
-  .clip-angle-reverse {
-    clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 100%);
-  }
-  @media (min-width: 768px) {
-    .clip-angle-reverse {
-      clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
-    }
-  }
-
-  .clip-button {
-    clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
-  }
-  
-  .clip-modal {
-    clip-path: polygon(5% 0, 100% 0, 100% 95%, 95% 100%, 0 100%, 0 5%);
-  }
-
-  /* Grid de Fundo "Cyber" */
-  .cyber-grid {
-    background-image: 
-      linear-gradient(rgba(255, 0, 60, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 0, 60, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-
-  /* Animação de Scanline */
-  .scanline {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--neon-red);
-    opacity: 0.5;
-    animation: scan 3s linear infinite;
-    box-shadow: 0 0 10px var(--neon-red);
-    pointer-events: none;
-  }
-
-  @keyframes scan {
-    0% { top: 0%; opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
-  }
-
-  /* Glitch Text Hover */
-  .hover-glitch:hover {
-    text-shadow: 2px 0 var(--neon-red), -2px 0 blue;
-  }
-
-  /* Hide Scrollbar */
-  .scrollbar-hide::-webkit-scrollbar {
-      display: none;
-  }
-  .scrollbar-hide {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-  }
-`;
-
-export default function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  // Estados para Modais
-  const [selectedDrone, setSelectedDrone] = useState(null);
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [showCommunityModal, setShowCommunityModal] = useState(false); // Novo estado para a comunidade
-
-  const [isPaused, setIsPaused] = useState(false);
-  const scrollContainerRef = useRef(null);
+  // Controle de Modais (Subpáginas)
+  // 'governo', 'investidores', 'historia', 'cursos'
+  const [activeModal, setActiveModal] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Bloqueia o scroll do corpo quando o menu mobile ou modais estão abertos
+  // Bloquear scroll quando modal está aberto
   useEffect(() => {
-    if (
-      mobileMenuOpen ||
-      selectedDrone ||
-      selectedCourse ||
-      showCommunityModal
-    ) {
+    if (activeModal) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
     }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [mobileMenuOpen, selectedDrone, selectedCourse, showCommunityModal]);
+  }, [activeModal]);
 
-  // Lógica de Scroll Automático
-  useEffect(() => {
-    if (isPaused) return;
-
-    const interval = setInterval(() => {
-      if (scrollContainerRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } =
-          scrollContainerRef.current;
-        if (scrollLeft + clientWidth >= scrollWidth - 10) {
-          scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
-        } else {
-          scrollContainerRef.current.scrollBy({
-            left: 320,
-            behavior: "smooth",
-          });
-        }
-      }
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMobileMenuOpen(false);
-  };
-
-  const scrollCarousel = (direction) => {
-    if (scrollContainerRef.current) {
-      const { current } = scrollContainerRef;
-      const scrollAmount = direction === "left" ? -350 : 350;
-      current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+  const scrollToSection = (id: string) => {
+    setIsMobileMenuOpen(false);
+    setActiveModal(null);
+    const element = document.getElementById(id);
+    if (element) {
+      setTimeout(() => {
+        element.scrollIntoView({ behavior: "smooth" });
+      }, 100);
     }
   };
 
-  // Dados dos Drones
-  const drones = [
-    {
-      model: "MAVIC 3 PRO",
-      type: "CINEMATOGRAPHY",
-      spec: "4/3 CMOS Hasselblad",
-      battery: "46 Minutos",
-      range: "15 km (O3+)",
-      desc: "O auge da imagem aérea. Sistema de câmera tripla para criadores que exigem versatilidade e qualidade de cinema.",
-      img: "https://images.pexels.com/photos/724925/pexels-photo-724925.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-    {
-      model: "AVATA 2",
-      type: "FPV EXPERIENCE",
-      spec: "4K/60fps Super-Wide",
-      battery: "23 Minutos",
-      range: "13 km (O4)",
-      desc: "Voo imersivo redefinido. Sinta a adrenalina do voo FPV com segurança avançada e controles de movimento intuitivos.",
-      img: "https://images.pexels.com/photos/442587/pexels-photo-442587.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-    {
-      model: "MINI 4 PRO",
-      type: "ULTRALIGHT",
-      spec: "<249g Regulation Free",
-      battery: "34 Minutos",
-      range: "20 km (FHD)",
-      desc: "Poderoso e portátil. O drone mini mais avançado da DJI, perfeito para criadores em movimento e viagens.",
-      img: "https://images.pexels.com/photos/3945683/pexels-photo-3945683.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-    {
-      model: "AIR 3",
-      type: "ALL-ROUNDER",
-      spec: "Dual-Camera System",
-      battery: "46 Minutos",
-      range: "20 km (O4)",
-      desc: "O equilíbrio perfeito. Duas câmeras primárias para capturar detalhes impressionantes em qualquer cenário.",
-      img: "https://images.pexels.com/photos/2050718/pexels-photo-2050718.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-    {
-      model: "INSPIRE 3",
-      type: "CINEMA PRO",
-      spec: "8K Full-Frame Cinema",
-      battery: "28 Minutos",
-      range: "15 km (Dual)",
-      desc: "A escolha de Hollywood. Agilidade, estabilidade e qualidade de imagem inigualável para produções de alto nível.",
-      img: "https://images.pexels.com/photos/1034812/pexels-photo-1034812.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-    {
-      model: "MATRICE 30T",
-      type: "ENTERPRISE",
-      spec: "Thermal & Zoom Hybrid",
-      battery: "41 Minutos",
-      range: "15 km (Enterprise)",
-      desc: "Robusto e pronto para missão. Câmera térmica e zoom potente para inspeções, busca e salvamento.",
-      img: "https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=1260",
-    },
-  ];
-
-  // Dados dos Cursos
-  const courses = [
-    {
-      id: 1,
-      title: "Certificação de Piloto",
-      short: "Piloto Profissional",
-      duration: "40 Horas",
-      level: "Iniciante ao Avançado",
-      desc: "A formação completa para quem deseja trabalhar profissionalmente. Inclui legislação ANAC/DECEA, segurança de voo e pilotagem prática intensiva.",
-      modules: [
-        "Legislação Aeronáutica (ANAC/DECEA)",
-        "Meteorologia Aplicada",
-        "Procedimentos de Emergência",
-        "Pilotagem Prática Avançada",
-      ],
-      icon: CheckCircle2,
-    },
-    {
-      id: 2,
-      title: "Fotogrametria Avançada",
-      short: "Mapeamento Aéreo",
-      duration: "32 Horas",
-      level: "Intermediário",
-      desc: "Domine o mapeamento aéreo com drones. Aprenda a planejar missões autônomas e processar imagens para gerar ortomosaicos e modelos 3D.",
-      modules: [
-        "Planejamento de Missão (Waypoints)",
-        "Captura de Dados 3D",
-        "Processamento em Nuvem",
-        "Análise de Terreno",
-      ],
-      icon: MapPin,
-    },
-    {
-      id: 3,
-      title: "Edição de Vídeo Aéreo",
-      short: "Cinematografia",
-      duration: "24 Horas",
-      level: "Avançado",
-      desc: "Eleve o nível das suas filmagens. Técnicas de color grading (D-Log), estabilização na pós-produção e storytelling visual.",
-      modules: [
-        "Color Grading D-Log/D-Cinelike",
-        "Sound Design Imersivo",
-        "Técnicas de Corte Dinâmico",
-        "Exportação Multiplataforma",
-      ],
-      icon: Zap,
-    },
-  ];
-
-  return (
-    <div className="min-h-screen relative">
-      <style>{customStyles}</style>
-
-      {/* --- MODAL DRONES --- */}
-      {selectedDrone && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="bg-[#0f0f0f] border border-red-600/50 w-full max-w-4xl max-h-[90vh] overflow-y-auto clip-modal relative shadow-[0_0_50px_rgba(255,0,60,0.2)] flex flex-col md:flex-row">
-            <button
-              onClick={() => setSelectedDrone(null)}
-              className="absolute top-4 right-4 z-10 bg-black/50 text-white p-2 hover:text-red-500 transition-colors rounded-full"
+  // --- COMPONENTE DE MODAL ---
+  const Modal = ({ title, onClose, children, theme = "blue" }: any) => (
+    <div className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-md flex justify-end animate-in fade-in duration-300">
+      <div className="w-full lg:w-2/3 bg-white h-full overflow-y-auto shadow-2xl relative animate-in slide-in-from-right duration-300">
+        {/* Header Modal */}
+        <div
+          className={`sticky top-0 z-50 px-6 lg:px-12 py-6 flex justify-between items-center bg-white/95 backdrop-blur border-b border-slate-100`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`p-2 rounded-lg ${
+                theme === "gov"
+                  ? "bg-slate-800"
+                  : theme === "invest"
+                  ? "bg-emerald-600"
+                  : theme === "academy"
+                  ? "bg-indigo-600"
+                  : "bg-blue-600"
+              }`}
             >
-              <X size={24} />
-            </button>
-            <div className="w-full md:w-1/2 h-64 md:h-auto relative">
-              <img
-                src={selectedDrone.img}
-                alt={selectedDrone.model}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] to-transparent md:bg-gradient-to-r"></div>
-              <div className="absolute bottom-4 left-4">
-                <span className="bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase tracking-widest">
-                  {selectedDrone.type}
-                </span>
-              </div>
+              {theme === "gov" ? (
+                <Landmark className="text-white w-6 h-6" />
+              ) : theme === "invest" ? (
+                <TrendingUp className="text-white w-6 h-6" />
+              ) : theme === "academy" ? (
+                <GraduationCap className="text-white w-6 h-6" />
+              ) : (
+                <DroneIcon className="text-white w-6 h-6" />
+              )}
             </div>
-            <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-              <h2 className="text-4xl font-bold uppercase italic mb-2">
-                {selectedDrone.model}
-              </h2>
-              <div className="w-16 h-1 bg-red-600 mb-6"></div>
-              <p className="text-gray-400 mb-8 leading-relaxed">
-                {selectedDrone.desc}
-              </p>
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="text-gray-500 font-mono text-sm flex items-center gap-2">
-                    <Wifi size={16} /> Transmissão
-                  </span>
-                  <span className="text-white font-bold">
-                    {selectedDrone.range}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="text-gray-500 font-mono text-sm flex items-center gap-2">
-                    <Battery size={16} /> Bateria
-                  </span>
-                  <span className="text-white font-bold">
-                    {selectedDrone.battery}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="text-gray-500 font-mono text-sm flex items-center gap-2">
-                    <Crosshair size={16} /> Sensor
-                  </span>
-                  <span className="text-white font-bold">
-                    {selectedDrone.spec}
-                  </span>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <a
-                  href={`https://wa.me/5511999999999?text=Olá, tenho interesse no drone ${selectedDrone.model}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 bg-red-600 hover:bg-white hover:text-black text-white py-4 font-bold uppercase tracking-widest clip-button transition-all text-center flex items-center justify-center gap-2"
-                >
-                  <MessageCircle size={18} /> Negociar
-                </a>
-              </div>
-            </div>
+            <h2 className="text-lg lg:text-2xl font-black text-slate-900 uppercase tracking-tight leading-none">
+              {title}
+            </h2>
           </div>
-        </div>
-      )}
-
-      {/* --- MODAL CURSOS (ACADEMY) --- */}
-      {selectedCourse && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
-          <div className="bg-[#0f0f0f] border-t-4 border-red-600 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-[0_0_60px_rgba(255,0,60,0.15)] flex flex-col">
-            <button
-              onClick={() => setSelectedCourse(null)}
-              className="absolute top-4 right-4 z-10 text-gray-400 hover:text-red-500 transition-colors"
-            >
-              <X size={28} />
-            </button>
-            <div className="p-8 md:p-10">
-              <div className="flex items-center gap-3 mb-2 text-red-600 font-mono text-sm uppercase tracking-widest">
-                <BookOpen size={16} />
-                <span>Fix Now Academy</span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-bold uppercase italic text-white mb-6">
-                {selectedCourse.title}
-              </h2>
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="bg-white/5 p-4 border border-white/10">
-                  <div className="flex items-center gap-2 text-gray-400 mb-1">
-                    <Clock size={16} />{" "}
-                    <span className="text-xs uppercase">Duração</span>
-                  </div>
-                  <div className="text-xl font-bold text-white">
-                    {selectedCourse.duration}
-                  </div>
-                </div>
-                <div className="bg-white/5 p-4 border border-white/10">
-                  <div className="flex items-center gap-2 text-gray-400 mb-1">
-                    <BarChart size={16} />{" "}
-                    <span className="text-xs uppercase">Nível</span>
-                  </div>
-                  <div className="text-xl font-bold text-white">
-                    {selectedCourse.level}
-                  </div>
-                </div>
-              </div>
-              <div className="mb-8">
-                <h4 className="text-red-600 font-bold uppercase mb-3 flex items-center gap-2">
-                  <FileText size={18} /> O que você vai aprender
-                </h4>
-                <p className="text-gray-300 text-sm leading-relaxed mb-4">
-                  {selectedCourse.desc}
-                </p>
-                <ul className="space-y-2">
-                  {selectedCourse.modules.map((mod, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-3 text-gray-400 text-sm"
-                    >
-                      <div className="mt-1 w-1.5 h-1.5 bg-red-600 rounded-full shrink-0"></div>
-                      {mod}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a
-                href={`https://wa.me/5511999999999?text=Olá, gostaria de saber mais sobre o curso de ${selectedCourse.title}`}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full bg-white text-black hover:bg-red-600 hover:text-white py-4 font-bold uppercase tracking-widest clip-button transition-all text-center block"
-              >
-                Garantir Vaga
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* --- MODAL COMUNIDADE (SQUAD DETAILED) --- */}
-      {showCommunityModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl animate-in fade-in duration-300">
-          <div className="bg-[#0a0a0a] border border-red-600/30 w-full max-w-5xl max-h-[90vh] overflow-y-auto relative shadow-[0_0_80px_rgba(255,0,60,0.1)] flex flex-col">
-            <button
-              onClick={() => setShowCommunityModal(false)}
-              className="absolute top-6 right-6 z-20 bg-white/10 p-2 rounded-full hover:bg-red-600 transition-colors"
-            >
-              <X size={24} className="text-white" />
-            </button>
-
-            <div className="flex flex-col md:flex-row h-full">
-              {/* Left Side: Visual & Intro */}
-              <div className="md:w-2/5 relative min-h-[300px] md:min-h-full">
-                <img
-                  src="https://images.pexels.com/photos/1034812/pexels-photo-1034812.jpeg?auto=compress&cs=tinysrgb&w=1260"
-                  alt="Squad Meeting"
-                  className="absolute inset-0 w-full h-full object-cover grayscale opacity-60"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-red-900/40 to-transparent"></div>
-                <div className="absolute bottom-8 left-8 right-8">
-                  <h2 className="text-4xl md:text-5xl font-bold uppercase italic text-white mb-2 leading-none">
-                    Squad <br />
-                    <span className="text-red-500">Fix Now</span>
-                  </h2>
-                  <p className="text-gray-300 text-sm font-mono border-l-2 border-red-500 pl-3">
-                    A elite dos pilotos de drone no Brasil.
-                  </p>
-                </div>
-              </div>
-
-              {/* Right Side: Benefits */}
-              <div className="md:w-3/5 p-8 md:p-12 bg-[#0a0a0a]">
-                <div className="mb-8">
-                  <h3 className="text-2xl font-bold uppercase mb-4 flex items-center gap-2">
-                    <Star className="text-red-500" /> Benefícios Exclusivos
-                  </h3>
-                  <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                    Ao adquirir produtos ou realizar manutenções na Fix Now,
-                    você não leva apenas um equipamento ou serviço. Você ganha
-                    acesso vitalício a um ecossistema de profissionais e
-                    entusiastas.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 mb-10">
-                  <div className="flex gap-4">
-                    <div className="bg-white/5 p-3 h-fit rounded border border-white/10">
-                      <Users size={24} className="text-red-500" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white uppercase text-sm">
-                        Networking Premium
-                      </h4>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Conecte-se com pilotos de cinema, agrimensura e
-                        inspeção. Troque experiências e feche parcerias.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4">
-                    <div className="bg-white/5 p-3 h-fit rounded border border-white/10">
-                      <Globe size={24} className="text-red-500" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white uppercase text-sm">
-                        Marketplace Verificado
-                      </h4>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Acesso a grupo exclusivo para compra e venda de
-                        equipamentos usados com procedência verificada pela Fix
-                        Now.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4">
-                    <div className="bg-white/5 p-3 h-fit rounded border border-white/10">
-                      <Award size={24} className="text-red-500" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white uppercase text-sm">
-                        Workshops & Eventos
-                      </h4>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Convites prioritários para workshops de tecnologia,
-                        lançamentos DJI e encontros de voo (Fly Days).
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4">
-                    <div className="bg-white/5 p-3 h-fit rounded border border-white/10">
-                      <MessageCircle size={24} className="text-red-500" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white uppercase text-sm">
-                        Suporte Prioritário
-                      </h4>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Canal direto com nossos técnicos para tirar dúvidas
-                        rápidas sobre configurações e falhas.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-red-900/10 border border-red-600/30 p-6 rounded text-center">
-                  <p className="text-white font-bold uppercase mb-4">
-                    Já é cliente Fix Now?
-                  </p>
-                  <a
-                    href="https://wa.me/5511999999999?text=Olá, sou cliente Fix Now e gostaria de entrar na comunidade!"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-block bg-red-600 hover:bg-white hover:text-black text-white py-3 px-8 font-bold uppercase tracking-widest clip-button transition-all"
-                  >
-                    Solicitar Acesso Agora
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* WhatsApp Floating Action Button */}
-      <a
-        href="https://wa.me/5511999999999"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-3 md:p-4 rounded-full shadow-[0_0_20px_rgba(37,211,102,0.4)] hover:scale-110 transition-all duration-300 group flex items-center justify-center border border-white/10"
-      >
-        <MessageCircle
-          size={28}
-          className="group-hover:rotate-12 transition-transform"
-        />
-      </a>
-
-      {/* --- HUD OVERLAYS --- */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none z-40 p-4 hidden lg:block">
-        <div className="absolute top-4 left-4 w-32 h-32 border-l-2 border-t-2 border-red-600/30 rounded-tl-3xl"></div>
-        <div className="absolute top-4 right-4 w-32 h-32 border-r-2 border-t-2 border-red-600/30 rounded-tr-3xl"></div>
-        <div className="absolute bottom-4 left-4 w-32 h-32 border-l-2 border-b-2 border-red-600/30 rounded-bl-3xl"></div>
-        <div className="absolute bottom-4 right-4 w-32 h-32 border-r-2 border-b-2 border-red-600/30 rounded-br-3xl"></div>
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-red-600/50 text-xs font-mono tracking-[0.5em]">
-          SYSTEM_READY // FIX_NOW_V2.0
-        </div>
-      </div>
-
-      {/* --- NAVBAR --- */}
-      <nav
-        className={`fixed w-full z-50 transition-all duration-300 ${
-          scrolled || mobileMenuOpen
-            ? "bg-black border-b border-red-600/30 py-3"
-            : "bg-transparent py-4 md:py-6"
-        }`}
-      >
-        <div className="container mx-auto px-6 flex justify-between items-center">
-          {/* Logo */}
-          <div
-            className="flex items-center gap-2 cursor-pointer group z-50"
-            onClick={() => window.scrollTo(0, 0)}
-          >
-            <div className="relative w-8 h-8 md:w-10 md:h-10 bg-red-600 clip-button flex items-center justify-center group-hover:bg-white transition-colors">
-              <Crosshair className="text-black" size={20} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl md:text-2xl font-bold leading-none tracking-tighter">
-                FIX <span className="text-red-600">NOW</span>
-              </span>
-              <span className="text-[8px] md:text-[10px] text-gray-400 tracking-[0.3em] font-mono">
-                DRONE TECH
-              </span>
-            </div>
-          </div>
-
-          {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center gap-1">
-            {[
-              { label: "ARSENAL", id: "loja" },
-              { label: "MANUTENÇÃO", id: "oficina" },
-              { label: "ACADEMY", id: "academy" },
-              { label: "SQUAD", id: "comunidade" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollTo(item.id)}
-                className="px-5 py-2 text-xs xl:text-sm font-bold text-gray-400 hover:text-red-500 hover:bg-white/5 skew-x-[-15deg] transition-all border-r border-white/10 last:border-0"
-              >
-                <span className="skew-x-[15deg] block">{item.label}</span>
-              </button>
-            ))}
-            <button
-              onClick={() => scrollTo("contato")}
-              className="ml-6 bg-red-600 hover:bg-red-700 text-white px-6 py-2 font-bold clip-button transition-all text-xs xl:text-sm"
-            >
-              FALE CONOSCO
-            </button>
-          </div>
-
-          {/* Mobile Toggle */}
           <button
-            className="lg:hidden text-white z-50 p-2"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={onClose}
+            className="p-2 hover:bg-slate-100 rounded-full transition-colors"
           >
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            <X className="w-8 h-8 text-slate-500" />
           </button>
         </div>
 
-        {/* Mobile/Tablet Menu Overlay */}
-        <div
-          className={`fixed inset-0 bg-black z-40 flex flex-col justify-center items-center transition-transform duration-300 lg:hidden ${
-            mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-          style={{ height: "100dvh" }}
+        {/* Content Modal */}
+        <div className="p-6 lg:p-12 pb-24">{children}</div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased overflow-x-hidden">
+      {/* ================= MODAIS DE CONTEÚDO PROFUNDO ================= */}
+
+      {/* 1. Modal Governo / Editais (Texto Completo) */}
+      {activeModal === "governo" && (
+        <Modal
+          title="Institucional & Governo"
+          onClose={() => setActiveModal(null)}
+          theme="gov"
         >
-          <div className="flex flex-col gap-6 w-full px-10 overflow-y-auto max-h-full py-20">
-            {["LOJA", "OFICINA", "ACADEMY", "SQUAD", "CONTATO"].map((item) => (
-              <button
-                key={item}
-                onClick={() => scrollTo(item.toLowerCase())}
-                className="text-left text-2xl md:text-4xl font-bold hover:text-red-500 hover:pl-4 transition-all border-b border-white/10 pb-4"
-              >
-                {`// ${item}`}
-              </button>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      {/* --- HERO SECTION --- */}
-      <section className="relative w-full h-screen min-h-[600px] flex items-center justify-center overflow-hidden clip-angle bg-black">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.pexels.com/photos/2050718/pexels-photo-2050718.jpeg?auto=compress&cs=tinysrgb&w=1260"
-            alt="Drone Operator"
-            className="w-full h-full object-cover opacity-40 grayscale contrast-125"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent"></div>
-          <div className="cyber-grid absolute inset-0 opacity-20"></div>
-          <div className="scanline"></div>
-        </div>
-
-        <div className="container mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 mt-16 md:mt-20">
-          <div className="space-y-6 flex flex-col justify-center">
-            <div className="flex items-center gap-2 text-red-500 font-mono text-xs md:text-sm tracking-widest mb-2">
-              <Shield size={16} />
-              <span>DJI AUTHORIZED SERVICE CENTER</span>
+          <div className="prose prose-slate max-w-none prose-headings:font-black prose-a:text-blue-600">
+            <div className="bg-slate-50 border-l-4 border-slate-800 p-6 mb-8 rounded-r-xl">
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-1">
+                Documentação Oficial
+              </p>
+              <p className="text-lg text-slate-800 font-medium">
+                Informações técnicas e institucionais para editais, licitações e
+                convênios públicos.
+              </p>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold uppercase leading-[0.9] italic">
-              DOMINE <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-white">
-                O CÉU
-              </span>
-            </h1>
-
-            <p className="text-gray-400 text-base md:text-lg max-w-md border-l-4 border-red-600 pl-4 py-2">
-              Vendas de alta performance, manutenção de precisão cirúrgica e
-              formação de pilotos de elite.
+            <h3>Apresentação Institucional</h3>
+            <p>
+              A Fix Now Tecnologia é uma empresa brasileira especializada em
+              soluções tecnológicas com foco em drones, atuando nas áreas de
+              comercialização, manutenção, capacitação técnica, desenvolvimento
+              de projetos e suporte especializado. A empresa tem como princípio
+              a inovação responsável, a qualificação técnica contínua e o
+              compromisso com o desenvolvimento social e tecnológico.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <h3>Histórico e Experiência</h3>
+            <p>
+              A Fix Now Tecnologia surgiu a partir da sólida trajetória técnica
+              e empreendedora de seu fundador, André, profissional com ampla
+              experiência no setor de tecnologia. Desde cedo inserido no mercado
+              de trabalho, desenvolveu sua atuação em diferentes segmentos até
+              consolidar sua expertise na manutenção, venda e suporte de
+              equipamentos tecnológicos, especialmente computadores, notebooks e
+              dispositivos de alto valor agregado.
+            </p>
+            <p>
+              Ao longo de vários anos, a empresa e seus fundadores atuaram na
+              Feira dos Importados, onde adquiriram experiência prática no
+              atendimento ao público, diagnóstico técnico, reparo especializado
+              e gestão de operações comerciais. Esse histórico consolidou uma
+              base técnica consistente e uma visão estratégica orientada à
+              eficiência e à solução de problemas reais.
+            </p>
+
+            <h3>Especialização no Mercado de Drones</h3>
+            <p>
+              Com o avanço do mercado de drones no Brasil, a Fix Now Tecnologia
+              identificou o potencial estratégico dessa tecnologia para
+              aplicações técnicas, profissionais e institucionais. A empresa
+              passou a investir de forma contínua em capacitação técnica,
+              estudos aplicados, certificações, cursos especializados e
+              relacionamento com usuários e fabricantes, com ênfase nas soluções
+              da DJI, referência global no setor.
+            </p>
+
+            <h3>Capacidade Técnica e Operacional</h3>
+            <p>
+              A Fix Now Tecnologia possui capacidade técnica para atuar em
+              projetos de diferentes níveis de complexidade, oferecendo soluções
+              estruturadas, suporte especializado e atendimento conforme as
+              necessidades específicas de cada cliente ou instituição. A empresa
+              preza por:
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose my-6">
+              {[
+                "Qualificação técnica permanente",
+                "Atualização constante sobre normas",
+                "Atendimento ético e responsável",
+                "Foco em segurança operacional",
+                "Parcerias institucionais",
+              ].map((item, i) => (
+                <li
+                  key={i}
+                  className="flex items-center gap-2 bg-slate-100 p-3 rounded-lg"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-slate-700" /> {item}
+                </li>
+              ))}
+            </ul>
+
+            <h3>Área de Atuação e Portfólio</h3>
+            <p>
+              Atuamos com drones da marca DJI, atendendo tanto a linha consumer
+              quanto a linha profissional e industrial, incluindo:
+            </p>
+            <ul>
+              <li>Drones da linha DJI Neo, Neo 2, Mini, Mavic.</li>
+              <li>Drones profissionais da linha DJI Matrice.</li>
+              <li>Desenvolvimento de projetos técnicos personalizados.</li>
+              <li>Venda de equipamentos e acessórios.</li>
+              <li>Manutenção especializada e suporte técnico.</li>
+              <li>Cursos de pilotagem e manutenção de drones.</li>
+            </ul>
+            <p>
+              A empresa é representante da linha DJI Matrice, desenvolvendo
+              projetos completos, fornecendo equipamentos e oferecendo suporte
+              técnico integral ao cliente, desde a concepção até a operação.
+            </p>
+
+            <div className="mt-12 pt-8 border-t border-slate-200">
+              <h4 className="text-slate-900 font-bold mb-4">
+                Dados Cadastrais
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div className="bg-slate-50 p-4 rounded border border-slate-100">
+                  <span className="block text-xs font-bold text-slate-500 uppercase">
+                    Razão Social
+                  </span>
+                  FIXNOW EQUIPAMENTOS E SERVIÇOS EM TECNOLOGIA DE DRONES E
+                  INFORMÁTICA LTDA
+                </div>
+                <div className="bg-slate-50 p-4 rounded border border-slate-100">
+                  <span className="block text-xs font-bold text-slate-500 uppercase">
+                    CNPJ
+                  </span>
+                  56.114.053/0001-98
+                </div>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 2. Modal Investidores / Parceiros (Texto Completo) */}
+      {activeModal === "investidores" && (
+        <Modal
+          title="Investidores & Parcerias"
+          onClose={() => setActiveModal(null)}
+          theme="invest"
+        >
+          <div className="prose prose-slate max-w-none prose-headings:font-black">
+            <div className="bg-emerald-50 border-l-4 border-emerald-600 p-6 mb-8 rounded-r-xl">
+              <p className="text-sm font-bold text-emerald-600 uppercase tracking-widest mb-1">
+                Visão de Crescimento
+              </p>
+              <p className="text-lg text-emerald-950 font-medium">
+                Apresentação para investidores e parceiros estratégicos: escala,
+                mercado e impacto.
+              </p>
+            </div>
+
+            <h3>Quem Somos</h3>
+            <p>
+              A Fix Now Tecnologia é uma empresa especializada em soluções com
+              drones, posicionada em um dos mercados de maior crescimento no
+              Brasil e no mundo. Atuamos na comercialização, manutenção
+              especializada, capacitação técnica e desenvolvimento de projetos
+              com drones, conectando tecnologia de ponta a aplicações reais e de
+              alto impacto econômico e social.
+            </p>
+
+            <h3>Visão de Mercado</h3>
+            <p>
+              O mercado de drones evoluiu rapidamente de uma inovação emergente
+              para uma infraestrutura estratégica, presente em setores como
+              agricultura, engenharia, segurança, marketing, inspeções técnicas,
+              mapeamento, logística e serviços públicos. A Fix Now nasceu com
+              uma leitura antecipada desse movimento, posicionando-se desde cedo
+              como uma empresa preparada para atender demandas técnicas,
+              profissionais e institucionais.
+            </p>
+
+            <h3>Diferencial Competitivo</h3>
+            <p>
+              Nosso principal diferencial está na combinação entre profundidade
+              técnica e visão prática de mercado. A Fix Now não atua apenas como
+              revendedora ou prestadora de serviços, mas como uma parceira
+              tecnológica, capaz de entender a operação do cliente e entregar
+              soluções completas.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose my-6">
+              <div className="p-4 bg-white shadow-sm border border-slate-100 rounded-xl">
+                <h4 className="font-bold text-slate-900 mb-2">
+                  Especialização Técnica
+                </h4>
+                <p className="text-sm text-slate-600">
+                  Domínio completo do ecossistema DJI e linha Matrice.
+                </p>
+              </div>
+              <div className="p-4 bg-white shadow-sm border border-slate-100 rounded-xl">
+                <h4 className="font-bold text-slate-900 mb-2">
+                  Atuação Integrada
+                </h4>
+                <p className="text-sm text-slate-600">
+                  Venda, projeto, manutenção e suporte em um só lugar.
+                </p>
+              </div>
+              <div className="p-4 bg-white shadow-sm border border-slate-100 rounded-xl">
+                <h4 className="font-bold text-slate-900 mb-2">
+                  Relacionamento Real
+                </h4>
+                <p className="text-sm text-slate-600">
+                  Conexão direta com usuários finais e aplicações de campo.
+                </p>
+              </div>
+              <div className="p-4 bg-white shadow-sm border border-slate-100 rounded-xl">
+                <h4 className="font-bold text-slate-900 mb-2">
+                  Capacidade Institucional
+                </h4>
+                <p className="text-sm text-slate-600">
+                  Prontidão para atender clientes privados e setor público.
+                </p>
+              </div>
+            </div>
+
+            <h3>Modelo de Crescimento e Escala</h3>
+            <p>
+              A estratégia de crescimento da Fix Now está baseada em três
+              pilares principais:
+            </p>
+            <ol>
+              <li>
+                <strong>Expansão do portfólio profissional:</strong> Foco em
+                drones industriais e projetos de maior valor agregado.
+              </li>
+              <li>
+                <strong>Capacitação e formação:</strong> Por meio de cursos
+                técnicos e programas educacionais.
+              </li>
+              <li>
+                <strong>Parcerias estratégicas:</strong> Com empresas,
+                integradores, instituições e setor público.
+              </li>
+            </ol>
+
+            <h3>Impacto Social como Vetor Estratégico</h3>
+            <p>
+              A Fix Now entende que impacto social e crescimento econômico não
+              são opostos, mas complementares. A empresa está estruturando
+              projetos educacionais e parcerias institucionais para formação de
+              jovens em tecnologia de drones, inclusive em regiões com menor
+              acesso, como áreas rurais e remotas. Essas iniciativas fortalecem
+              o ecossistema, formam mão de obra qualificada e ampliam o alcance
+              da tecnologia.
+            </p>
+
+            <h3>Oportunidade de Parceria</h3>
+            <p>
+              A Fix Now Tecnologia busca investidores e parceiros estratégicos
+              que compartilhem da visão de crescimento, inovação e impacto. As
+              oportunidades incluem:
+            </p>
+            <ul>
+              <li>Expansão territorial e operacional.</li>
+              <li>Desenvolvimento de novos produtos e serviços.</li>
+              <li>Projetos conjuntos em setores estratégicos.</li>
+              <li>Programas educacionais e sociais escaláveis.</li>
+            </ul>
+
+            <div className="mt-8 bg-emerald-900 text-white p-8 rounded-2xl text-center">
+              <h4 className="text-xl font-bold mb-4">
+                Vamos construir o futuro juntos?
+              </h4>
               <button
-                onClick={() => scrollTo("loja")}
-                className="bg-red-600 hover:bg-white hover:text-black text-white px-8 py-4 font-bold tracking-widest clip-button transition-all text-center"
+                onClick={() =>
+                  window.open("https://wa.me/559885404349", "_blank")
+                }
+                className="bg-white text-emerald-900 px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-emerald-100 transition-colors shadow-lg"
               >
-                INICIAR COMPRA
-              </button>
-              <button
-                onClick={() => scrollTo("oficina")}
-                className="border border-white/20 hover:border-red-500 hover:text-red-500 text-white px-8 py-4 font-bold tracking-widest clip-button transition-all text-center"
-              >
-                SOLICITAR REPARO
+                Falar com Diretoria
               </button>
             </div>
           </div>
+        </Modal>
+      )}
 
-          {/* Hero Stats / HUD Element */}
-          <div className="hidden lg:flex flex-col justify-end items-end pb-20">
-            <div className="bg-black/50 backdrop-blur border border-white/10 p-6 w-80 space-y-4 clip-button transform hover:scale-105 transition-transform">
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-gray-400 text-xs font-mono">STATUS</span>
-                <span className="text-green-500 text-xs font-mono font-bold animate-pulse">
-                  ONLINE
-                </span>
+      {/* 3. Modal Quem Somos (Texto Completo - História) */}
+      {activeModal === "historia" && (
+        <Modal
+          title="Nossa Jornada"
+          onClose={() => setActiveModal(null)}
+          theme="blue"
+        >
+          <div className="space-y-8">
+            {/* Hero do Modal */}
+            <div className="relative rounded-2xl overflow-hidden h-64 md:h-96 mb-8 shadow-xl">
+              <img
+                src="https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover"
+                alt="Equipe Fix Now"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent flex items-end p-8">
+                <h3 className="text-3xl lg:text-4xl font-black text-white">
+                  Paixão, Resiliência e Tecnologia
+                </h3>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-400 text-xs font-mono">REPAROS</span>
-                <span className="text-white font-bold font-mono">5,420</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-400 text-xs font-mono">PILOTOS</span>
-                <span className="text-white font-bold font-mono">850+</span>
-              </div>
-              <div className="w-full bg-gray-800 h-1 mt-2">
-                <div className="bg-red-600 h-1 w-[85%]"></div>
+            </div>
+
+            <div className="prose prose-lg prose-slate max-w-none prose-p:leading-relaxed text-justify">
+              <p className="lead font-medium text-slate-900">
+                A Fix Now Tecnologia nasceu da convergência entre paixão,
+                resiliência e visão de futuro. Mais do que uma empresa, somos o
+                resultado de uma trajetória construída com curiosidade, trabalho
+                árduo e compromisso com a transformação por meio da tecnologia.
+              </p>
+
+              <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mt-8 mb-4">
+                A Origem e a Curiosidade
+              </h4>
+              <p>
+                Desde muito cedo, <strong>André</strong>, fundador da empresa,
+                sempre teve curiosidade em entender como as coisas funcionavam —
+                desmontando, montando e explorando equipamentos eletrônicos.
+                Essa curiosidade se transformou em conhecimento técnico e, mais
+                tarde, em profissão. Vindo de uma família simples, André
+                ingressou cedo no mercado de trabalho e passou por diversos
+                setores até consolidar sua trajetória na área de tecnologia.
+              </p>
+              <p>
+                Sua experiência se fortaleceu na região onde hoje está
+                localizada a <strong>Feira dos Importados</strong>, onde, ao
+                lado de sua esposa <strong>Juliana</strong>, administrou bancas
+                voltadas à manutenção e venda de equipamentos Apple, PCs e
+                notebooks, sempre prezando pela qualidade do serviço e pela
+                confiança dos clientes. Esse período foi fundamental para o
+                desenvolvimento de uma base técnica sólida e uma visão
+                estratégica de mercado centrada no cliente.
+              </p>
+
+              <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mt-8 mb-4">
+                A Entrada no Mercado de Drones
+              </h4>
+              <p>
+                Com o avanço da tecnologia, surgiu uma nova oportunidade: o
+                mercado de drones. Ainda no início dessa inovação no Brasil, foi
+                possível identificar um grande potencial de crescimento e
+                aplicação prática em diversas áreas. A partir dessa visão,
+                iniciou-se um processo contínuo de estudo e especialização.
+              </p>
+              <p>
+                Rapidamente ficou evidente que os drones deixaram de ser apenas
+                uma novidade e passaram a ser ferramentas essenciais para
+                diferentes segmentos, como engenharia, marketing digital,
+                fotografia, segurança pública e monitoramento. Buscando
+                excelência, André realizou cursos, treinamentos técnicos e
+                aprofundamento prático, conhecendo de perto a DJI, marca
+                referência mundial em drones.
+              </p>
+
+              <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mt-8 mb-4">
+                Fix Now Tecnologia Hoje
+              </h4>
+              <p>
+                Atualmente, a Fix Now Tecnologia atua de forma sólida e
+                especializada no mercado de drones profissionais, oferecendo
+                soluções completas que incluem venda, manutenção, suporte
+                técnico e projetos personalizados. Somos representantes da linha
+                DJI Matrice, desenvolvendo projetos, realizando vendas e
+                oferecendo suporte técnico completo, acompanhando o cliente
+                desde a definição da solução até o pós-venda.
+              </p>
+
+              <h4 className="text-blue-600 font-bold uppercase tracking-widest text-sm mt-8 mb-4">
+                Compromisso com o Futuro
+              </h4>
+              <p>
+                Além da atuação comercial, acreditamos no poder transformador da
+                tecnologia. Por isso, a Fix Now Tecnologia está voltada ao
+                desenvolvimento de projetos educacionais e parcerias sociais,
+                com o objetivo de incentivar o aprendizado, a capacitação
+                técnica e o desenvolvimento de novos jovens nesse universo
+                tecnológico, criando oportunidades e fortalecendo o futuro do
+                setor, inclusive em regiões remotas do Brasil.
+              </p>
+
+              <div className="bg-slate-100 p-8 rounded-2xl mt-12 text-center border border-slate-200">
+                <p className="text-xl font-serif italic text-slate-700">
+                  "Mais do que vender drones ou realizar manutenções, a Fix Now
+                  Tecnologia existe para entregar soluções, confiança e parceria
+                  de longo prazo, conectando pessoas, empresas e instituições ao
+                  que há de mais avançado na tecnologia de drones."
+                </p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </Modal>
+      )}
 
-      {/* --- SERVICES (Diagtional Split) --- */}
-      <section id="oficina" className="py-20 md:py-24 bg-[#0a0a0a] relative">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-red-600/30 pb-4">
-            <h2 className="text-3xl md:text-5xl font-bold uppercase italic">
-              Manutenção <span className="text-red-600">Tática</span>
-            </h2>
-            <div className="hidden md:block text-right">
-              <p className="text-xs text-gray-500 font-mono">SECTOR: REPAIR</p>
-              <p className="text-xs text-gray-500 font-mono">
-                AUTH: DJI OFFICIAL
+      {/* 4. Modal Cursos (Fix Now Academy) */}
+      {activeModal === "cursos" && (
+        <Modal
+          title="Fix Now Academy"
+          onClose={() => setActiveModal(null)}
+          theme="academy"
+        >
+          <div className="space-y-8">
+            <div className="bg-indigo-600 rounded-2xl p-8 lg:p-12 text-center text-white mb-10">
+              <GraduationCap className="w-16 h-16 mx-auto mb-4 text-indigo-200" />
+              <h3 className="text-3xl lg:text-4xl font-black mb-4">
+                Domine a Tecnologia Aérea
+              </h3>
+              <p className="text-indigo-100 max-w-2xl mx-auto">
+                Cursos práticos e teóricos para quem deseja se profissionalizar
+                no mercado de drones. Do básico ao avançado, com certificação
+                Fix Now.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Curso 1 */}
+              <div className="border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all">
+                <div className="bg-indigo-50 w-fit px-3 py-1 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-widest mb-4">
+                  Iniciante
+                </div>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">
+                  Pilotagem Básica & Segurança
+                </h4>
+                <p className="text-slate-600 text-sm mb-6">
+                  Aprenda a operar seu drone com segurança, conheça a legislação
+                  vigente (ANAC/DECEA) e realize seus primeiros voos com
+                  confiança.
+                </p>
+                <button
+                  onClick={() =>
+                    window.open(
+                      "https://wa.me/5561985404349?text=Interesse no curso de Pilotagem Basica",
+                      "_blank"
+                    )
+                  }
+                  className="w-full py-3 border border-indigo-600 text-indigo-600 font-bold rounded-lg hover:bg-indigo-600 hover:text-white transition-colors"
+                >
+                  Consultar Próxima Turma
+                </button>
+              </div>
+
+              {/* Curso 2 */}
+              <div className="border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all">
+                <div className="bg-purple-50 w-fit px-3 py-1 rounded-full text-purple-700 text-xs font-bold uppercase tracking-widest mb-4">
+                  Profissional
+                </div>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">
+                  Mapeamento & Fotogrametria
+                </h4>
+                <p className="text-slate-600 text-sm mb-6">
+                  Domine o uso de drones para topografia, agricultura e
+                  engenharia. Planejamento de missão, captura de dados e
+                  processamento.
+                </p>
+                <button
+                  onClick={() =>
+                    window.open(
+                      "https://wa.me/5561985404349?text=Interesse no curso de Mapeamento",
+                      "_blank"
+                    )
+                  }
+                  className="w-full py-3 border border-purple-600 text-purple-600 font-bold rounded-lg hover:bg-purple-600 hover:text-white transition-colors"
+                >
+                  Ver Ementa
+                </button>
+              </div>
+
+              {/* Curso 3 */}
+              <div className="border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all">
+                <div className="bg-blue-50 w-fit px-3 py-1 rounded-full text-blue-700 text-xs font-bold uppercase tracking-widest mb-4">
+                  Técnico
+                </div>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">
+                  Manutenção Preventiva
+                </h4>
+                <p className="text-slate-600 text-sm mb-6">
+                  Conheça a estrutura do seu equipamento, aprenda a identificar
+                  falhas, realizar limpezas técnicas e aumentar a vida útil do
+                  drone.
+                </p>
+                <button
+                  onClick={() =>
+                    window.open(
+                      "https://wa.me/5561985404349?text=Interesse no curso de Manutenção",
+                      "_blank"
+                    )
+                  }
+                  className="w-full py-3 border border-blue-600 text-blue-600 font-bold rounded-lg hover:bg-blue-600 hover:text-white transition-colors"
+                >
+                  Lista de Espera
+                </button>
+              </div>
+
+              {/* Curso 4 */}
+              <div className="border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all bg-slate-50">
+                <div className="bg-slate-200 w-fit px-3 py-1 rounded-full text-slate-700 text-xs font-bold uppercase tracking-widest mb-4">
+                  Corporativo
+                </div>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">
+                  Treinamento In-Company
+                </h4>
+                <p className="text-slate-600 text-sm mb-6">
+                  Capacitação personalizada para equipes de empresas e órgãos
+                  públicos. Treinamento focado na necessidade da sua operação
+                  (Segurança, Agro, Inspeção).
+                </p>
+                <button
+                  onClick={() =>
+                    window.open(
+                      "https://wa.me/5561985404349?text=Interesse em treinamento corporativo",
+                      "_blank"
+                    )
+                  }
+                  className="w-full py-3 bg-slate-900 text-white font-bold rounded-lg hover:bg-slate-700 transition-colors"
+                >
+                  Solicitar Proposta
+                </button>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* --- HEADER PRINCIPAL --- */}
+      <header
+        className={`fixed w-full z-50 transition-all duration-500 ${
+          isScrolled
+            ? "bg-white/95 backdrop-blur-md shadow-lg py-2"
+            : "bg-transparent py-4 lg:py-5"
+        }`}
+      >
+        <div className="container mx-auto px-4 lg:px-6 flex justify-between items-center">
+          {/* Logo Area */}
+          <div
+            className="flex items-center gap-3 relative z-50 cursor-pointer"
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            <div className="bg-blue-600 p-2 rounded-xl shadow-blue-500/20 shadow-lg">
+              <DroneIcon className="w-6 h-6 lg:w-7 lg:h-7 text-white" />
+            </div>
+            <div>
+              <h1
+                className={`text-xl lg:text-2xl font-black tracking-tighter leading-none ${
+                  isScrolled || isMobileMenuOpen
+                    ? "text-slate-900"
+                    : "text-white"
+                }`}
+              >
+                FIX NOW
+              </h1>
+              <p
+                className={`text-[9px] lg:text-[10px] uppercase tracking-[0.2em] font-bold ${
+                  isScrolled || isMobileMenuOpen
+                    ? "text-blue-600"
+                    : "text-blue-400"
+                }`}
+              >
+                Tecnologia Aérea
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex gap-8 xl:gap-10 items-center">
             {[
               {
-                icon: Cpu,
-                title: "Diagnóstico Lógico",
-                desc: "Análise de logs de voo e sensores via software proprietário DJI.",
+                label: "O Que Fazemos",
+                action: () => scrollToSection("servicos"),
               },
               {
-                icon: Zap,
-                title: "Reparo de Hardware",
-                desc: "Substituição de gimbals, braços e motores com peças OEM.",
+                label: "Nossos Cursos",
+                action: () => setActiveModal("cursos"),
               },
               {
-                icon: Target,
-                title: "Calibração Fina",
-                desc: "Ajuste de IMU e Bússola para estabilidade absoluta.",
+                label: "Portfólio",
+                action: () => scrollToSection("portfolio"),
               },
-            ].map((service, idx) => (
-              <div
+              { label: "Sobre Nós", action: () => setActiveModal("historia") },
+            ].map((item, idx) => (
+              <button
                 key={idx}
-                className="bg-[#111] p-6 md:p-8 border-l-2 border-red-600/0 hover:border-red-600 transition-all hover:-translate-y-2 group"
+                onClick={item.action}
+                className={`text-sm font-semibold hover:text-blue-500 transition-colors uppercase tracking-wider ${
+                  isScrolled ? "text-slate-600" : "text-slate-200"
+                }`}
               >
-                <div className="mb-6 bg-white/5 w-16 h-16 flex items-center justify-center rounded-sm group-hover:bg-red-600 transition-colors">
-                  <service.icon size={32} className="text-white" />
-                </div>
-                <h3 className="text-xl font-bold uppercase mb-2 group-hover:text-red-500 transition-colors">
-                  {service.title}
-                </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
-                  {service.desc}
-                </p>
-              </div>
+                {item.label}
+              </button>
             ))}
-          </div>
+            <button
+              onClick={() => scrollToSection("contato")}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all shadow-xl hover:shadow-blue-500/40 hover:-translate-y-1"
+            >
+              Falar com Especialista
+            </button>
+          </nav>
 
-          <div className="mt-12 p-6 md:p-8 bg-red-600/5 border border-red-600/20 flex flex-col md:flex-row items-center justify-between gap-6 clip-button">
-            <div className="flex items-center gap-4 text-center md:text-left">
-              <Shield className="text-red-600 shrink-0" size={40} />
-              <div>
-                <h4 className="font-bold text-lg uppercase">
-                  Garantia Blindada
-                </h4>
-                <p className="text-sm text-gray-400">
-                  Todas as peças substituídas possuem garantia de 90 dias.
-                </p>
-              </div>
-            </div>
-            <button className="w-full md:w-auto bg-white text-black hover:bg-red-600 hover:text-white px-8 py-3 font-bold uppercase tracking-wider clip-button transition-colors">
-              Agendar Diagnóstico
+          {/* Mobile Toggle */}
+          <button
+            className="lg:hidden relative z-50 p-2"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? (
+              <X className="w-8 h-8 text-slate-900" />
+            ) : (
+              <Menu
+                className={`w-8 h-8 ${
+                  isScrolled ? "text-slate-900" : "text-white"
+                }`}
+              />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Menu Overlay */}
+        <div
+          className={`fixed inset-0 bg-white/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center transition-all duration-300 lg:hidden ${
+            isMobileMenuOpen
+              ? "opacity-100 translate-x-0"
+              : "opacity-0 translate-x-full pointer-events-none"
+          }`}
+        >
+          <div className="flex flex-col gap-8 text-center">
+            <button
+              onClick={() => {
+                scrollToSection("servicos");
+                setIsMobileMenuOpen(false);
+              }}
+              className="text-2xl font-bold text-slate-800"
+            >
+              O Que Fazemos
+            </button>
+            <button
+              onClick={() => {
+                setActiveModal("cursos");
+                setIsMobileMenuOpen(false);
+              }}
+              className="text-2xl font-bold text-slate-800"
+            >
+              Nossos Cursos
+            </button>
+            <button
+              onClick={() => {
+                scrollToSection("portfolio");
+                setIsMobileMenuOpen(false);
+              }}
+              className="text-2xl font-bold text-slate-800"
+            >
+              Portfólio
+            </button>
+            <button
+              onClick={() => {
+                setActiveModal("historia");
+                setIsMobileMenuOpen(false);
+              }}
+              className="text-2xl font-bold text-slate-800"
+            >
+              Sobre Nós
+            </button>
+            <button
+              onClick={() => {
+                scrollToSection("contato");
+                setIsMobileMenuOpen(false);
+              }}
+              className="bg-blue-600 text-white px-8 py-4 rounded-full text-sm font-bold uppercase tracking-widest shadow-xl mt-4"
+            >
+              Falar com Especialista
             </button>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* --- ARSENAL (Shop Carousel) --- */}
-      <section
-        id="loja"
-        className="py-20 md:py-24 bg-[#050505] relative overflow-hidden"
-      >
-        {/* Diagonal Background Accent */}
-        <div className="hidden md:block absolute top-0 right-0 w-2/3 h-full bg-[#080808] skew-x-[-20deg] transform translate-x-1/4 z-0 border-l border-white/5"></div>
+      {/* --- HERO SECTION --- */}
+      <section className="relative min-h-[95dvh] flex items-center justify-center overflow-hidden bg-slate-950 py-20 lg:py-0">
+        <div className="absolute inset-0 z-0 opacity-50">
+          <div className="absolute top-[-10%] left-[-20%] w-[500px] h-[500px] bg-blue-600 rounded-full blur-[150px] animate-pulse" />
+          <div className="absolute bottom-[-10%] right-[-20%] w-[500px] h-[500px] bg-indigo-900 rounded-full blur-[150px]" />
+        </div>
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 z-0"></div>
 
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-12 md:mb-16 gap-6">
-            <div>
-              <h2 className="text-3xl md:text-6xl font-bold uppercase italic">
-                Arsenal <span className="text-red-600">DJI</span>
-              </h2>
-              <p className="text-gray-500 font-mono mt-2 tracking-widest text-sm md:text-base">
-                EQUIPAMENTO DE ELITE // PRONTA ENTREGA
-              </p>
-            </div>
-
-            {/* Carousel Controls */}
-            <div className="flex gap-2">
-              <button
-                onClick={() => scrollCarousel("left")}
-                className="w-12 h-12 border border-white/20 flex items-center justify-center hover:bg-red-600 hover:border-red-600 transition-colors clip-button bg-[#111]"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                onClick={() => scrollCarousel("right")}
-                className="w-12 h-12 border border-white/20 flex items-center justify-center hover:bg-red-600 hover:border-red-600 transition-colors clip-button bg-[#111]"
-              >
-                <ChevronRight size={24} />
-              </button>
-            </div>
-          </div>
-
-          {/* DRONE CAROUSEL */}
-          <div
-            ref={scrollContainerRef}
-            className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide snap-x snap-mandatory"
-            style={{ scrollBehavior: "smooth" }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            {drones.map((drone, i) => (
-              <div
-                key={i}
-                className="min-w-[300px] md:min-w-[380px] group relative h-[450px] bg-[#111] overflow-hidden border border-white/5 hover:border-red-600 transition-colors snap-start"
-              >
-                <div className="absolute top-4 left-4 z-20 bg-red-600 text-white text-[10px] font-bold px-2 py-1 uppercase tracking-widest">
-                  {drone.type}
-                </div>
-                <img
-                  src={drone.img}
-                  alt={drone.model}
-                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 grayscale group-hover:grayscale-0"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
-
-                <div className="absolute bottom-0 left-0 w-full p-6 transform translate-y-4 group-hover:translate-y-0 transition-transform">
-                  <h3 className="text-2xl md:text-3xl font-bold uppercase italic text-white mb-1">
-                    {drone.model}
-                  </h3>
-                  <div className="flex items-center gap-2 text-red-500 font-mono text-xs md:text-sm mb-4">
-                    <Wifi size={14} />
-                    <span>{drone.spec}</span>
-                  </div>
-                  <button
-                    onClick={() => setSelectedDrone(drone)}
-                    className="w-full border border-white/30 text-white py-3 font-bold uppercase hover:bg-red-600 hover:border-red-600 transition-colors text-sm tracking-widest flex items-center justify-center gap-2"
-                  >
-                    <Info size={16} /> Ver Detalhes
-                  </button>
-                </div>
+        <div className="container mx-auto px-4 lg:px-6 relative z-10 pt-10">
+          <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+            <div className="w-full lg:w-3/5 space-y-8 text-center lg:text-left">
+              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-bold tracking-[0.2em] uppercase">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                </span>
+                Soluções Avançadas em Drones
               </div>
-            ))}
+
+              <h1 className="text-5xl lg:text-7xl font-black text-white leading-[1.1] tracking-tight">
+                Fix Now <br /> Tecnologia
+              </h1>
+
+              <p className="text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                Conectamos projetos, empresas e instituições públicas ao futuro
+                da tecnologia aérea. Venda, manutenção e inteligência
+                estratégica com drones DJI.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
+                <button
+                  onClick={() => scrollToSection("portfolio")}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-black uppercase tracking-widest transition-all shadow-2xl hover:-translate-y-1"
+                >
+                  Ver Portfólio
+                </button>
+                <button
+                  onClick={() => setActiveModal("investidores")}
+                  className="bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-xl font-black uppercase tracking-widest transition-all"
+                >
+                  Parcerias
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-2/5 flex justify-center mt-10 lg:mt-0">
+              <div className="relative animate-float">
+                <div className="absolute inset-0 bg-blue-500/30 blur-3xl rounded-full"></div>
+                <DroneIcon
+                  className="w-64 h-64 lg:w-96 lg:h-96 text-white relative z-10 drop-shadow-[0_0_60px_rgba(59,130,246,0.5)]"
+                  strokeWidth={0.5}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* --- ACADEMY & SQUAD (Dark Tech) --- */}
-      <section
-        id="academy"
-        className="py-20 md:py-24 bg-[#0a0a0a] clip-angle-reverse relative"
-      >
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
-            {/* Academy Text */}
-            <div className="space-y-6 md:space-y-8">
-              <div className="inline-block bg-red-600/10 border border-red-600/30 px-4 py-1 text-red-500 font-mono text-xs md:text-sm">
-                TRAINING_MODULE_LOADED
+      {/* --- ÁREA ESTRATÉGICA (SUBPÁGINAS) --- */}
+      <section className="relative z-20 -mt-16 px-4 lg:px-6 mb-20">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {/* Card Governo */}
+            <div
+              onClick={() => setActiveModal("governo")}
+              className="bg-slate-900 p-8 rounded-3xl shadow-2xl border border-slate-800 hover:-translate-y-2 transition-transform cursor-pointer group flex items-center justify-between"
+            >
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <Building2 className="text-blue-400" />
+                  <h3 className="text-white font-bold uppercase tracking-wider text-sm">
+                    Governo & Editais
+                  </h3>
+                </div>
+                <p className="text-slate-400 text-sm max-w-xs">
+                  Documentação técnica, certificações e capacidade operacional
+                  para setor público.
+                </p>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold uppercase italic leading-tight">
-                Fix Now <br />
-                <span
-                  className="text-stroke text-transparent"
-                  style={{ WebkitTextStroke: "1px #fff" }}
-                >
-                  Academy
-                </span>
-              </h2>
-              <p className="text-gray-400 text-base md:text-lg">
-                Do básico ao profissional. Aprenda com instrutores certificados
-                pela ANAC e domine técnicas de filmagem, mapeamento e voo
-                seguro.
-              </p>
-
-              <ul className="space-y-4">
-                {courses.map((course, i) => (
-                  <li
-                    key={i}
-                    onClick={() => setSelectedCourse(course)}
-                    className="flex items-center gap-4 border-b border-white/5 pb-4 group cursor-pointer hover:bg-white/5 p-2 rounded transition-colors"
-                  >
-                    <span className="text-red-600 font-mono">0{i + 1}</span>
-                    <span className="text-lg md:text-xl font-bold uppercase group-hover:text-red-500 transition-colors flex-1">
-                      {course.title}
-                    </span>
-                    <ChevronRight className="text-gray-600 group-hover:text-white transition-colors" />
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                onClick={() => setSelectedCourse(courses[0])} // Abre o primeiro curso como exemplo da grade
-                className="text-white hover:text-red-500 font-bold uppercase tracking-widest flex items-center gap-2 transition-colors"
-              >
-                Ver Grade Completa <ChevronRight />
-              </button>
+              <ArrowRight className="text-white w-6 h-6 group-hover:translate-x-2 transition-transform" />
             </div>
 
-            {/* Squad CTA */}
-            <div className="relative bg-[#151515] p-8 md:p-10 border border-white/10 group overflow-hidden">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-red-600 rounded-bl-[100px] z-0 opacity-20 group-hover:scale-150 transition-transform duration-500"></div>
-
-              <div className="relative z-10 text-center">
-                <div className="flex justify-center mb-4">
-                  <div className="bg-red-600/10 p-3 rounded-full border border-red-600/20">
-                    <Users size={32} className="text-red-500" />
-                  </div>
+            {/* Card Investidores */}
+            <div
+              onClick={() => setActiveModal("investidores")}
+              className="bg-white p-8 rounded-3xl shadow-2xl border border-slate-100 hover:-translate-y-2 transition-transform cursor-pointer group flex items-center justify-between"
+            >
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <TrendingUp className="text-emerald-600" />
+                  <h3 className="text-slate-900 font-bold uppercase tracking-wider text-sm">
+                    Investidores & Sócios
+                  </h3>
                 </div>
-                <h3 className="text-2xl md:text-3xl font-bold uppercase mb-2">
-                  Comunidade Fix Now
-                </h3>
-                <p className="text-red-500 font-mono text-sm mb-6">
-                  COMPROU, ENTROU
+                <p className="text-slate-500 text-sm max-w-xs">
+                  Visão de mercado, escalabilidade e oportunidades de parceria
+                  estratégica.
                 </p>
-                <p className="text-gray-300 italic mb-8 border-y border-white/10 py-4">
-                  "Ao comprar seu equipamento ou serviço conosco, você
-                  automaticamente ganha acesso vitalício à comunidade exclusiva
-                  de pilotos."
-                </p>
+              </div>
+              <ArrowRight className="text-slate-900 w-6 h-6 group-hover:translate-x-2 transition-transform" />
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div className="flex justify-center gap-4 mb-8">
-                  <div className="text-center px-4">
-                    <span className="block text-xl md:text-2xl font-bold text-white">
-                      800+
-                    </span>
-                    <span className="text-[10px] text-gray-500 uppercase">
-                      Membros
-                    </span>
-                  </div>
-                  <div className="text-center px-4 border-l border-white/10">
-                    <span className="block text-xl md:text-2xl font-bold text-white">
-                      VIP
-                    </span>
-                    <span className="text-[10px] text-gray-500 uppercase">
-                      Acesso
-                    </span>
-                  </div>
+      {/* --- QUEM SOMOS (RESUMO) --- */}
+      <section id="sobre-resumo" className="py-20 bg-white">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="flex flex-col lg:flex-row items-center gap-16">
+            <div className="lg:w-1/2">
+              <span className="text-blue-600 font-black tracking-widest uppercase text-xs mb-2 block">
+                Nossa Essência
+              </span>
+              <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-6">
+                Tecnologia com <br />
+                <span className="text-blue-600">Propósito Humano</span>
+              </h2>
+              <p className="text-lg text-slate-600 leading-relaxed mb-8">
+                A Fix Now Tecnologia é especializada em soluções com drones,
+                unindo conhecimento técnico profundo, visão estratégica de
+                mercado e impacto social real.
+              </p>
+              <p className="text-lg text-slate-600 leading-relaxed mb-8">
+                Nascemos da resiliência e da curiosidade técnica. Atuamos com
+                venda, manutenção, projetos e capacitação, atendendo desde
+                aplicações profissionais até demandas institucionais.
+              </p>
+              <button
+                onClick={() => setActiveModal("historia")}
+                className="group flex items-center gap-3 text-slate-900 font-bold uppercase tracking-widest text-sm hover:text-blue-600 transition-colors"
+              >
+                Conheça nossa história completa{" "}
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
+              </button>
+            </div>
+            <div className="lg:w-1/2 grid grid-cols-2 gap-4">
+              <div className="space-y-4 translate-y-8">
+                <div className="bg-slate-50 p-6 rounded-2xl text-center">
+                  <h4 className="text-3xl font-black text-blue-600 mb-1">
+                    100%
+                  </h4>
+                  <p className="text-xs uppercase font-bold text-slate-500">
+                    Foco DJI
+                  </p>
                 </div>
+                <div className="bg-slate-900 p-6 rounded-2xl text-center">
+                  <h4 className="text-3xl font-black text-white mb-1">HQ</h4>
+                  <p className="text-xs uppercase font-bold text-slate-400">
+                    Brasília-DF
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div className="bg-blue-600 p-6 rounded-2xl text-center">
+                  <h4 className="text-3xl font-black text-white mb-1">+10k</h4>
+                  <p className="text-xs uppercase font-bold text-blue-200">
+                    Serviços
+                  </p>
+                </div>
+                <div className="bg-slate-50 p-6 rounded-2xl text-center">
+                  <h4 className="text-3xl font-black text-slate-900 mb-1">
+                    Social
+                  </h4>
+                  <p className="text-xs uppercase font-bold text-slate-500">
+                    Projetos
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <button
-                  onClick={() => setShowCommunityModal(true)}
-                  className="w-full bg-white text-black hover:bg-red-600 hover:text-white py-4 font-bold uppercase clip-button transition-colors"
+      {/* --- O QUE FAZEMOS (SERVIÇOS) --- */}
+      <section id="servicos" className="py-20 bg-slate-50">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-3xl lg:text-5xl font-black text-slate-900 mb-4">
+              Ecossistema Completo
+            </h2>
+            <p className="text-slate-600">
+              Da aquisição ao suporte avançado, cobrimos todo o ciclo de vida da
+              tecnologia.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Card 1 */}
+            <div className="bg-white p-8 rounded-3xl border border-slate-100 hover:shadow-xl transition-all group">
+              <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <DroneIcon className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">
+                Drones DJI
+              </h3>
+              <p className="text-slate-500 text-sm mb-4">
+                Linha Consumer (Mini, Mavic) e Enterprise (Matrice) para
+                aplicações profissionais.
+              </p>
+              <ul className="text-sm text-slate-600 space-y-2">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-500" /> Revenda
+                  Autorizada
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-500" /> Consultoria
+                  Técnica
+                </li>
+              </ul>
+            </div>
+
+            {/* Card 2 */}
+            <div className="bg-slate-900 p-8 rounded-3xl shadow-xl hover:-translate-y-1 transition-transform">
+              <div className="w-14 h-14 bg-slate-800 rounded-2xl flex items-center justify-center mb-6 text-white">
+                <Wrench className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-3">
+                Manutenção Expert
+              </h3>
+              <p className="text-slate-400 text-sm mb-4">
+                Laboratório próprio especializado em diagnósticos complexos e
+                reparos de precisão.
+              </p>
+              <ul className="text-sm text-slate-300 space-y-2">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-400" /> Peças
+                  Originais
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-400" /> Garantia de
+                  Serviço
+                </li>
+              </ul>
+            </div>
+
+            {/* Card 3 */}
+            <div
+              className="bg-white p-8 rounded-3xl border border-slate-100 hover:shadow-xl transition-all group cursor-pointer"
+              onClick={() => setActiveModal("cursos")}
+            >
+              <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <GraduationCap className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">
+                Academy & Cursos
+              </h3>
+              <p className="text-slate-500 text-sm mb-4">
+                Treinamentos operacionais e capacitação técnica para pilotos e
+                empresas.
+              </p>
+              <ul className="text-sm text-slate-600 space-y-2">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-500" /> Cursos de
+                  Pilotagem
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-500" /> Projetos
+                  Sociais
+                </li>
+              </ul>
+              <p className="text-blue-600 text-xs font-bold uppercase mt-4 flex items-center gap-1">
+                Ver Cursos <ArrowRight className="w-3 h-3" />
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- PORTFÓLIO VISUAL (EXPANDIDO) --- */}
+      <section
+        id="portfolio"
+        className="py-20 bg-slate-900 relative overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div className="container mx-auto px-4 lg:px-6 relative z-10">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-12">
+            <div>
+              <span className="text-blue-400 font-bold uppercase tracking-widest text-xs mb-2 block">
+                Nosso Trabalho
+              </span>
+              <h2 className="text-3xl lg:text-5xl font-black text-white">
+                Galeria de Projetos
+              </h2>
+            </div>
+            <button className="hidden lg:flex items-center gap-2 text-white border border-white/20 px-6 py-3 rounded-full hover:bg-white hover:text-slate-900 transition-all uppercase text-xs font-bold tracking-widest mt-4 md:mt-0">
+              Ver Instagram <Instagram className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Grid Portfólio Expandido */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Vídeo Principal */}
+            <div className="lg:col-span-2 group relative aspect-video bg-slate-800 rounded-2xl overflow-hidden cursor-pointer shadow-2xl">
+              <img
+                src="https://images.pexels.com/photos/4144179/pexels-photo-4144179.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover opacity-70 group-hover:opacity-50 transition-all"
+                alt="Video Cover"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <PlayCircle className="w-20 h-20 text-white fill-blue-600 group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/90 to-transparent">
+                <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase mb-2 inline-block">
+                  Vídeo
+                </span>
+                <h4 className="text-white font-bold text-lg">
+                  Fix Now Institucional
+                </h4>
+                <p className="text-slate-300 text-sm">
+                  Tour pelo nosso laboratório e estrutura de atendimento.
+                </p>
+              </div>
+            </div>
+
+            {/* Imagem Vertical */}
+            <div className="relative bg-slate-800 rounded-2xl overflow-hidden group cursor-pointer min-h-[300px]">
+              <img
+                src="https://images.pexels.com/photos/2050718/pexels-photo-2050718.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700"
+                alt="Projeto 1"
+              />
+              <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/90 to-transparent">
+                <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase mb-2 inline-block">
+                  Social
+                </span>
+                <h4 className="text-white font-bold">Capacitação Jovem</h4>
+                <p className="text-slate-400 text-xs">
+                  Projeto piloto no Nordeste.
+                </p>
+              </div>
+            </div>
+
+            {/* Imagens Menores (Grid Inferior) */}
+            <div className="relative bg-slate-800 rounded-2xl overflow-hidden group cursor-pointer aspect-video lg:aspect-auto">
+              <img
+                src="https://images.pexels.com/photos/724925/pexels-photo-724925.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700"
+                alt="Projeto 2"
+              />
+              <div className="absolute bottom-4 left-4">
+                <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">
+                  Agronegócio
+                </span>
+              </div>
+            </div>
+
+            <div className="relative bg-slate-800 rounded-2xl overflow-hidden group cursor-pointer aspect-video lg:aspect-auto">
+              <img
+                src="https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700"
+                alt="Projeto 3"
+              />
+              <div className="absolute bottom-4 left-4">
+                <span className="bg-slate-700 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">
+                  Matrice 30T
+                </span>
+              </div>
+            </div>
+
+            <div className="relative bg-slate-800 rounded-2xl overflow-hidden group cursor-pointer aspect-video lg:aspect-auto">
+              <img
+                src="https://images.pexels.com/photos/1034812/pexels-photo-1034812.jpeg?auto=compress&cs=tinysrgb&w=1260"
+                className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700"
+                alt="Projeto 4"
+              />
+              <div className="absolute bottom-4 left-4">
+                <span className="bg-indigo-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">
+                  Cinema
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- CTA FINAL --- */}
+      <section id="contato" className="py-20 bg-white">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="bg-slate-900 rounded-[3rem] p-10 lg:p-20 text-center relative overflow-hidden">
+            <div className="absolute inset-0 bg-blue-600/10 opacity-50">
+              <div className="absolute top-[-50%] right-[-10%] w-[600px] h-[600px] bg-blue-600/30 rounded-full blur-[120px]"></div>
+            </div>
+
+            <div className="relative z-10 max-w-3xl mx-auto">
+              <h2 className="text-3xl lg:text-5xl font-black text-white mb-6">
+                Pronto para decolar seu projeto?
+              </h2>
+              <p className="text-slate-400 text-lg mb-10">
+                Seja para adquirir seu drone, realizar uma manutenção crítica ou
+                estruturar uma parceria estratégica, a Fix Now é o seu porto
+                seguro.
+              </p>
+              <div className="flex flex-col sm:flex-row justify-center gap-4">
+                <a
+                  href="https://wa.me/5561985404349"
+                  className="bg-blue-600 hover:bg-blue-500 text-white px-10 py-5 rounded-xl font-bold uppercase tracking-widest shadow-2xl hover:-translate-y-1 transition-all flex items-center justify-center gap-3"
                 >
-                  Saiba Mais
+                  <Phone className="w-5 h-5" /> Falar no WhatsApp
+                </a>
+                <button
+                  onClick={() => setActiveModal("governo")}
+                  className="bg-transparent border border-slate-700 hover:bg-white/5 text-white px-10 py-5 rounded-xl font-bold uppercase tracking-widest transition-all"
+                >
+                  Área Governamental
                 </button>
               </div>
             </div>
@@ -1000,102 +1212,24 @@ export default function App() {
         </div>
       </section>
 
-      {/* --- FOOTER / CONTACT --- */}
-      <section
-        id="contato"
-        className="bg-black pt-20 md:pt-24 pb-12 border-t-4 border-red-600"
-      >
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-            {/* Brand */}
-            <div>
-              <div className="flex items-center gap-2 mb-6">
-                <Crosshair className="text-red-600" />
-                <span className="text-2xl font-bold">FIX NOW</span>
-              </div>
-              <p className="text-gray-500 text-sm leading-relaxed">
-                Revendedor e Assistência Técnica Autorizada DJI. A excelência
-                que seu voo exige.
-              </p>
+      {/* --- FOOTER --- */}
+      <footer className="bg-slate-950 text-slate-500 py-12 border-t border-slate-900">
+        <div className="container mx-auto px-4 lg:px-6 text-center">
+          <div className="flex justify-center items-center gap-3 mb-8">
+            <div className="bg-blue-600 p-2 rounded-lg">
+              <DroneIcon className="w-5 h-5 text-white" />
             </div>
-
-            {/* Contact */}
-            <div>
-              <h4 className="text-white font-bold uppercase mb-6 border-l-2 border-red-600 pl-3">
-                QG Principal
-              </h4>
-              <ul className="space-y-4 text-sm text-gray-400">
-                <li className="flex gap-3">
-                  <MapPin className="text-red-600 shrink-0" size={18} />
-                  Setor SIA Trecho 5 LT 1/5, Brasília/DF - CEP 71205-050
-                </li>
-                <li className="flex gap-3">
-                  <Phone className="text-red-600 shrink-0" size={18} />
-                  +55 11 99999-9999
-                </li>
-                <li className="flex gap-3">
-                  <Mail className="text-red-600 shrink-0" size={18} />
-                  suporte@fixnow.com.br
-                </li>
-              </ul>
-            </div>
-
-            {/* Links */}
-            <div>
-              <h4 className="text-white font-bold uppercase mb-6 border-l-2 border-red-600 pl-3">
-                Acesso Rápido
-              </h4>
-              <ul className="space-y-2 text-sm text-gray-400">
-                {[
-                  "Loja",
-                  "Manutenção",
-                  "Academy",
-                  "Política de Privacidade",
-                ].map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
-                      className="hover:text-red-500 transition-colors"
-                    >
-                      → {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Social */}
-            <div>
-              <h4 className="text-white font-bold uppercase mb-6 border-l-2 border-red-600 pl-3">
-                Siga o Squad
-              </h4>
-              <div className="flex gap-4">
-                {[Instagram, Youtube, Facebook].map((Icon, i) => (
-                  <a
-                    key={i}
-                    href="#"
-                    className="w-10 h-10 bg-[#111] flex items-center justify-center text-white hover:bg-red-600 transition-colors clip-button"
-                  >
-                    <Icon size={18} />
-                  </a>
-                ))}
-              </div>
-            </div>
+            <span className="text-xl font-black text-white">FIX NOW</span>
           </div>
-
-          <div className="border-t border-white/10 pt-8 text-center text-xs text-gray-600 font-mono space-y-2">
-            <p>
-              FIXNOW EQUIPAMENTOS E SERVIÇOS EM TECNOLOGIA DE DRONES E
-              INFORMÁTICA LTDA
-            </p>
-            <p>
-              CNPJ: 56.114.053/0001-98 • Setor SIA Trecho 5 LT 1/5, Brasília/DF,
-              CEP 71205-050
-            </p>
-            <p>© 2024 FIXNOW TECH. ALL RIGHTS RESERVED.</p>
-          </div>
+          <p className="text-xs uppercase tracking-widest mb-4">
+            Brasília - DF • CNPJ 56.114.053/0001-98
+          </p>
+          <p className="text-xs text-slate-600">
+            © {new Date().getFullYear()} Fix Now Tecnologia. Todos os direitos
+            reservados.
+          </p>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
