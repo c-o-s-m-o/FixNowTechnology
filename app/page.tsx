@@ -400,7 +400,7 @@ export default function FixNowLandingPage() {
               </h4>
               <button
                 onClick={() =>
-                  window.open("https://wa.me/559885404349", "_blank")
+                  window.open("https://wa.me/5561985404349", "_blank")
                 }
                 className="bg-white text-emerald-900 px-8 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-emerald-100 transition-colors shadow-lg"
               >
