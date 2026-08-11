@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fix Now Technology
 
-## Getting Started
+Site institucional desenvolvido para uma empresa brasileira especializada em tecnologia e soluções com drones. O projeto organiza comunicação comercial, institucional e técnica para diferentes públicos em uma experiência web responsiva.
 
-First, run the development server:
+## Objetivo
+
+Apresentar a empresa de forma profissional para clientes, parceiros, investidores e setor público, reunindo serviços, capacidade técnica, histórico, cursos e informações institucionais em uma única aplicação.
+
+## Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Lucide React
+
+## Principais áreas
+
+- apresentação institucional;
+- soluções e serviços com drones;
+- conteúdo para governo, editais e licitações;
+- apresentação para investidores e parceiros;
+- cursos e capacitação técnica;
+- informações comerciais e canais de contato;
+- experiência responsiva para desktop e mobile.
+
+## Implementação
+
+A interface utiliza componentes React e estados para controlar navegação, menu mobile e painéis de conteúdo aprofundado. Modais laterais permitem apresentar informações extensas sem remover o usuário da experiência principal.
+
+Entre os elementos implementados estão:
+
+- navegação com comportamento baseado em scroll;
+- menu responsivo;
+- modais temáticos;
+- ícones customizados em SVG;
+- seções institucionais e comerciais;
+- conteúdo segmentado por público.
+
+## Estrutura de execução
 
 ```bash
+git clone https://github.com/c-o-s-m-o/FixNowTechnology.git
+cd FixNowTechnology
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A aplicação ficará disponível, por padrão, em `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Próximas melhorias de engenharia
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- dividir componentes extensos em módulos menores;
+- separar dados institucionais do código de apresentação;
+- adicionar testes de interface;
+- documentar processo de deploy;
+- incluir screenshots e demonstração no README;
+- revisar acessibilidade e performance continuamente.
 
-## Learn More
+## Contexto de portfólio
 
-To learn more about Next.js, take a look at the following resources:
+Este repositório demonstra desenvolvimento de uma aplicação web orientada a necessidades reais de negócio, com conteúdo complexo, múltiplos públicos e preocupação com apresentação institucional.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Autor
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Emanuel Cosmo**
